@@ -45,6 +45,34 @@ app.post("/orders", async (req, res) => {
 		console.log("[Producer] Partition:", result[0].partition);
 		console.log("[Producer] Offset:", result[0].offset);
 
+		// send order placed notification
+		const notification = {
+			userId,
+			message: `Your order ${order.orderId} has been received and is being processed.`,
+		};
+		await producer
+			.send({
+				topic: "notifications",
+				messages: [
+					{
+						key: userId,
+						value: JSON.stringify(notification),
+						headers: {
+							"correlation-id": order.orderId, // for tracing the notification through the system
+						},
+					},
+				],
+			})
+			.then(() => {
+				console.log(
+					"[Producer] Notification published for order:",
+					order.orderId,
+				);
+			})
+			.catch((error) => {
+				console.error("[Producer] Failed to send notification: ", error);
+			});
+
 		res.status(202).json({
 			message: "Order received",
 			orderId: order.orderId,

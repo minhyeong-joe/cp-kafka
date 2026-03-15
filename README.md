@@ -75,7 +75,15 @@ node consumer-service.js
 
 Each consumer in the same group gets assigned different partitions. With 3 partitions and 2 consumers, one consumer handles 2 partitions and the other handles 1.
 
-### 5. Send test orders
+### 5. Start the notification service
+
+```bash
+node notification-service.js
+```
+
+Listens to the `notifications` topic and handles both "order placed" events (from the producer) and "order completed" events (from the consumer service).
+
+### 6. Send test orders
 
 ```bash
 for i in {1..10}; do

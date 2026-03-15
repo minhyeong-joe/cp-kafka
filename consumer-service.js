@@ -3,6 +3,33 @@ import kafka from "./kafka-client.js";
 const consumer = kafka.consumer({
 	groupId: "order-processing-group", // consumer group ID - ensures load balancing and fault tolerance
 });
+const producer = kafka.producer();
+
+(async () => {
+	await producer.connect();
+	console.log("***** Producer connected to Kafka *****");
+})();
+
+async function sendOrderConfirmation(order) {
+	const confirmation = {
+		userId: order.userId,
+		message: `Your order ${order.orderId} has been processed successfully!`,
+	};
+	await producer.send({
+		topic: "notifications",
+		messages: [
+			{
+				key: order.userId,
+				value: JSON.stringify(confirmation),
+				headers: {
+					"correlation-id": order.orderId, // for tracing the notification through the system
+				},
+			},
+		],
+	});
+
+	console.log("[Producer] Order confirmation sent for:", order.orderId);
+}
 
 async function processOrder(order) {
 	console.log("\n[Consumer] Processing order:", order.orderId);
@@ -12,9 +39,11 @@ async function processOrder(order) {
 
 	// some long-running processing logic here
 	// like payment processing, payment and inventory DB update, etc
-	await new Promise((resolve) => setTimeout(resolve, 3000));
+	await new Promise((resolve) => setTimeout(resolve, 5000));
 
 	console.log("[Consumer] Order completed:", order.orderId);
+
+	await sendOrderConfirmation(order);
 }
 
 async function startConsumer() {
@@ -23,7 +52,7 @@ async function startConsumer() {
 
 	await consumer.subscribe({
 		topic: "orders",
-		fromBeginning: true,
+		fromBeginning: false,
 	});
 
 	await consumer.run({
@@ -47,6 +76,8 @@ async function startConsumer() {
 const shutdown = async () => {
 	console.log("\n[Consumer] Shutting down consumer...");
 	await consumer.disconnect();
+	console.log("[Producer] Shutting down producer...");
+	await producer.disconnect();
 	process.exit(0);
 };
 
