@@ -1,0 +1,26 @@
+{
+  "name": "kafka-local",
+  "version": "1.0.0",
+  "description": "Local Kafka development environment using Docker (KRaft mode — no Zookeeper).",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/minhyeong-joe/cp-kafka.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/minhyeong-joe/cp-kafka/issues"
+  },
+  "homepage": "https://github.com/minhyeong-joe/cp-kafka#readme",
+  "dependencies": {
+    "body-parser": "^2.2.2",
+    "express": "^5.2.1",
+    "kafkajs": "^2.2.4"
+  }
+}
